@@ -1,0 +1,67 @@
+server:
+  port: 6783
+  servlet:
+    context-path: /api
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+      force-response: true
+
+spring:
+  application:
+    name: spring-ai-paradedb-hybrid
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/mydb}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME:myuser}
+    password: ${DB_PASSWORD:mypassword}
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:your-api-key}
+      base-url: ${OPENAI_BASE_URL:https://api.siliconflow.cn}
+      chat:
+        options:
+          model: Qwen/Qwen3.6-27B
+      embedding:
+        options:
+          model: BAAI/bge-large-zh-v1.5
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        dimensions: 1024
+        distance-type: COSINE_DISTANCE
+        max-document-batch-size: 10000
+        schema-initialization: true
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+hybrid-search:
+  vector-top-k: 10          # 向量检索返回数量
+  bm25-top-k: 10            # BM25 检索返回数量
+  final-top-k: 5           # RRF 融合后最终返回数量
+  similarity-threshold: 0.5  # 向量相似度阈值
+  vector-weight: 0.7   # 权重 70%
+  bm25-weight: 0.3
+  rrf-k: 60                # RRF 平滑常数（标准值 60）
+  order: -100              # Advisor 执行顺序（负数=在 MemoryAdvisor 之前执行）
+  fusion-mode: weighted_rrf
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: com.example.controller
+knife4j:
+  enable: true
+  setting:
+    language: zh-CN
+    enable-swagger-models: true
+    enable-document-manage: true
+    enable-search: false
+    enable-open-api: false
+    enable-debug: true
+
